@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "CRAZY CUT VIP Tracker",
+  "short_name": "CRAZY CUT",
+  "description": "Customer visit tracker and free haircut rewards.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0a08",
+  "theme_color": "#0b0a08",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

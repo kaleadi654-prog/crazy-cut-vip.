@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b0a08">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="description" content="CRAZY CUT VIP customer visit and free haircut tracker.">
+<title>Crazy Cut VIP Tracker</title>
+<style>
+  :root {
+    --bg: #0b0a08;
+    --surface: #18150f;
+    --surface-2: #211c13;
+    --fg: #f3ead2;
+    --muted: #a8977a;
+    --accent: #d8ab3e;
+    --accent-dim: #8a6a21;
+    --border: #3a3221;
+    --danger: #c0392b;
+    --success: #3f8a5a;
+    --radius: 14px;
+    color-scheme: dark;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg: #faf5e7;
+      --surface: #ffffff;
+      --surface-2: #f3ead1;
+      --fg: #221c10;
+      --muted: #7a6a48;
+      --accent: #a97d12;
+      --accent-dim: #c9a44c;
+      --border: #e4d8b4;
+      --danger: #b23a2b;
+      --success: #2e7d4f;
+      color-scheme: light;
+    }
+  }
+  :root[data-theme="light"] {
+    --bg: #faf5e7;
+    --surface: #ffffff;
+    --surface-2: #f3ead1;
+    --fg: #221c10;
+    --muted: #7a6a48;
+    --accent: #a97d12;
+    --accent-dim: #c9a44c;
+    --border: #e4d8b4;
+    --danger: #b23a2b;
+    --success: #2e7d4f;
+    color-scheme: light;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .display {
+    font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+  }
+  img { max-width: 100%; }
+  [hidden] { display: none !important; }
+
+  header.hero {
+    margin: 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px))) 0 calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+    margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+    padding: calc(env(safe-area-inset-top, 0px) + 22px) max(16px, env(safe-area-inset-left, 0px)) 20px;
+    background: linear-gradient(160deg, var(--surface-2), var(--bg) 70%);
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  header.hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at top right, color-mix(in srgb, var(--accent) 18%, transparent), transparent 60%);
+    pointer-events: none;
+  }
+  .shop-name {
+    font-size: clamp(2rem, 9vw, 2.6rem);
+    color: var(--accent);
+    line-height: 1;
+    margin: 0;
+    text-shadow: 0 1px 0 color-mix(in srgb, var(--accent) 40%, transparent);
+  }
+  .shop-sub {
+    margin: 2px 0 0;
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .stats-row { display: flex; gap: 10px; margin-top: 16px; position: relative; }
+  .stat {
+    flex: 1; min-width: 0;
+    background: color-mix(in srgb, var(--surface) 70%, transparent);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    text-align: center;
+  }
+  .stat b {
+    display: block;
+    font-weight: 800;
+    font-size: 1.5rem;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .stat span { font-size: 0.65rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+
+  .toolbar {
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 5;
+    background: var(--bg);
+    padding: 12px 0;
+    display: flex;
+    gap: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .search-wrap { position: relative; flex: 1; min-width: 0; }
+  .search-wrap svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--muted); }
+  input[type="text"], input[type="tel"] {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--fg);
+    border-radius: 10px;
+    padding: 10px 12px 10px 34px;
+    font-size: 0.95rem;
+    font-family: inherit;
+  }
+  input[type="text"]:focus, input[type="tel"]:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .btn { border: none; border-radius: 10px; font-family: inherit; font-weight: 600; cursor: pointer; font-size: 0.9rem; }
+  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .btn-gold {
+    background: linear-gradient(180deg, var(--accent), var(--accent-dim));
+    color: #19140a;
+    padding: 10px 16px;
+    white-space: nowrap;
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--accent) 50%, transparent);
+  }
+  .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--fg); padding: 9px 12px; }
+
+  main { padding: 14px 0 40px; }
+
+  .empty-state { text-align: center; padding: 48px 12px; color: var(--muted); }
+  .empty-state svg { width: 52px; height: 52px; color: var(--accent-dim); margin-bottom: 10px; }
+  .empty-state p { margin: 4px 0; }
+  .empty-state .btn-gold { margin-top: 14px; }
+
+  .list { display: flex; flex-direction: column; gap: 10px; }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; position: relative; overflow: hidden; }
+  .card.is-complete::before { content: ""; position: absolute; inset: 0; border: 1px solid var(--accent); border-radius: var(--radius); pointer-events: none; }
+  .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .cust-info { min-width: 0; }
+  .cust-name { font-weight: 700; font-size: 1rem; overflow-wrap: anywhere; }
+  .cust-meta { font-size: 0.78rem; color: var(--muted); margin-top: 1px; }
+  .reward-badge { display: inline-flex; align-items: center; gap: 3px; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--success); margin-top: 3px; }
+  .card-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .icon-btn { background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); border-radius: 8px; width: 32px; height: 32px; display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
+  .icon-btn svg { width: 15px; height: 15px; }
+  .icon-btn.danger-armed { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+  .punch-row { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; margin: 12px 0 10px; }
+  .punch { aspect-ratio: 1; border-radius: 7px; border: 1px solid var(--border); display: grid; place-items: center; font-size: 0.68rem; font-weight: 700; color: var(--muted); background: var(--surface-2); font-variant-numeric: tabular-nums; }
+  .punch.filled { background: linear-gradient(180deg, var(--accent), var(--accent-dim)); color: #19140a; border-color: var(--accent); }
+  .punch svg { width: 55%; height: 55%; }
+
+  .card-bottom { display: flex; align-items: center; gap: 8px; }
+  .visit-btn { flex: 1; padding: 10px; text-align: center; }
+  .visit-btn.ready { background: linear-gradient(180deg, var(--success), color-mix(in srgb, var(--success) 70%, black)); color: #fff; }
+  .undo-btn { flex-shrink: 0; }
+
+  .add-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .add-panel .row { display: flex; gap: 8px; }
+  .add-panel .row .btn { flex: 1; }
+
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: grid; place-items: center; z-index: 50; padding: 20px; padding-top: calc(20px + env(safe-area-inset-top, 0px)); }
+  .popup { background: var(--surface); border: 1px solid var(--accent); border-radius: 18px; padding: 28px 22px; text-align: center; max-width: 320px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent), 0 20px 60px rgba(0,0,0,0.5); animation: pop-in 0.35s cubic-bezier(.2,1.4,.4,1); }
+  @keyframes pop-in { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .popup .big-emoji { font-size: 2.6rem; line-height: 1; }
+  .popup h2 { font-weight: 800; color: var(--accent); font-size: 1.7rem; margin: 8px 0 2px; letter-spacing: 0.02em; }
+  .popup p { color: var(--muted); margin: 4px 0 18px; font-size: 0.9rem; }
+
+  .toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--surface-2); border: 1px solid var(--border); color: var(--fg); padding: 9px 16px; border-radius: 100px; font-size: 0.82rem; z-index: 60; box-shadow: 0 6px 20px rgba(0,0,0,0.3); max-width: calc(100vw - 32px); text-align: center; }
+
+  .device-note { text-align: center; font-size: 0.72rem; color: var(--muted); padding: 10px 0 0; }
+
+  @media (prefers-reduced-motion: reduce) { .popup { animation: none; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <h1 class="shop-name display">CRAZY CUT</h1>
+  <p class="shop-sub">VIP Visit Tracker</p>
+  <div class="stats-row">
+    <div class="stat"><b id="statTotal">0</b><span>Customers</span></div>
+    <div class="stat"><b id="statRewards">0</b><span>Free cuts given</span></div>
+    <div class="stat"><b id="statNear">0</b><span>One visit away</span></div>
+  </div>
+</header>
+
+<main>
+  <div class="toolbar">
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input type="text" id="searchInput" placeholder="Search customer name…" autocomplete="off">
+    </div>
+    <button class="btn btn-gold" id="addToggleBtn" type="button">+ Add</button>
+  </div>
+
+  <div class="add-panel" id="addPanel" hidden>
+    <input type="text" id="newName" placeholder="Customer name" autocomplete="off">
+    <input type="tel" id="newPhone" placeholder="Phone (optional)" autocomplete="off">
+    <div class="row">
+      <button class="btn btn-ghost" id="cancelAddBtn" type="button">Cancel</button>
+      <button class="btn btn-gold" id="saveAddBtn" type="button">Save customer</button>
+    </div>
+  </div>
+
+  <div id="emptyState" class="empty-state" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 12l2 2 4-4M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+    <p>No customers yet.</p>
+    <p>Add your first customer and start punching their visits — the 10th haircut is on the house.</p>
+    <button class="btn btn-gold" id="emptyAddBtn" type="button">+ Add your first customer</button>
+  </div>
+
+  <div class="list" id="list"></div>
+
+  <p class="device-note">Data is saved only on this device/browser. Keep this file somewhere safe and open the same copy each time.</p>
+</main>
+
+<div class="overlay" id="rewardOverlay" hidden>
+  <div class="popup">
+    <div class="big-emoji">🎉💈🎉</div>
+    <h2>Free Service!</h2>
+    <p id="rewardText">Congratulations — this one's on the house.</p>
+    <button class="btn btn-gold" id="rewardOkBtn" type="button" style="width:100%; padding:12px;">Nice!</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function () {
+  const REWARD_AT = 9;
+  const STORAGE_KEY = 'crazyCutVipCustomers_v1';
+
+  const listEl = document.getElementById('list');
+  const emptyEl = document.getElementById('emptyState');
+  const searchInput = document.getElementById('searchInput');
+  const addPanel = document.getElementById('addPanel');
+  const addToggleBtn = document.getElementById('addToggleBtn');
+  const emptyAddBtn = document.getElementById('emptyAddBtn');
+  const cancelAddBtn = document.getElementById('cancelAddBtn');
+  const saveAddBtn = document.getElementById('saveAddBtn');
+  const newName = document.getElementById('newName');
+  const newPhone = document.getElementById('newPhone');
+  const statTotal = document.getElementById('statTotal');
+  const statRewards = document.getElementById('statRewards');
+  const statNear = document.getElementById('statNear');
+  const rewardOverlay = document.getElementById('rewardOverlay');
+  const rewardText = document.getElementById('rewardText');
+  const rewardOkBtn = document.getElementById('rewardOkBtn');
+  const toastEl = document.getElementById('toast');
+
+  let customers = [];
+  let armedDelete = null;
+  let toastTimer = null;
+  let storageOK = true;
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toastEl.hidden = true; }, 2200);
+  }
+
+  function makeId() {
+    return 'c_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+  }
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      customers = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(customers)) customers = [];
+    } catch (e) {
+      storageOK = false;
+      customers = [];
+    }
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(customers));
+    } catch (e) {
+      storageOK = false;
+      showToast('Could not save — your browser may be blocking storage (private mode).');
+    }
+  }
+
+  function render() {
+    const q = searchInput.value.trim().toLowerCase();
+    const filtered = customers
+      .filter(c => !q || c.name.toLowerCase().includes(q))
+      .sort((a, b) => a.name.localeCompare(b.name));
+
+    statTotal.textContent = customers.length;
+    statRewards.textContent = customers.reduce((sum, c) => sum + (c.rewards || 0), 0);
+    statNear.textContent = customers.filter(c => c.visits === REWARD_AT).length;
+
+    emptyEl.hidden = customers.length > 0;
+
+    if (customers.length > 0 && filtered.length === 0) {
+      listEl.innerHTML = '<p style="text-align:center;color:var(--muted);padding:24px 0;">No customer matches "' + escapeHtml(searchInput.value) + '".</p>';
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(c => {
+      const boxes = Array.from({ length: 9 }, (_, i) => {
+        const n = i + 1;
+        const filled = n <= c.visits;
+        return '<div class="punch' + (filled ? ' filled' : '') + '">' +
+          (filled
+            ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>'
+            : n) +
+          '</div>';
+      }).join('');
+
+      const ready = c.visits >= REWARD_AT;
+      const metaBits = [];
+      if (c.phone) metaBits.push(escapeHtml(c.phone));
+      metaBits.push(c.visits + '/9 toward free cut');
+      const isArmed = armedDelete === c.id;
+
+      return '<div class="card' + (ready ? ' is-complete' : '') + '" data-id="' + c.id + '">' +
+        '<div class="card-top">' +
+          '<div class="cust-info">' +
+            '<div class="cust-name">' + escapeHtml(c.name) + '</div>' +
+            '<div class="cust-meta">' + metaBits.join(' · ') + '</div>' +
+            (c.rewards ? '<div class="reward-badge">⭐ ' + c.rewards + ' free cut' + (c.rewards > 1 ? 's' : '') + ' earned</div>' : '') +
+          '</div>' +
+          '<div class="card-actions">' +
+            '<button class="icon-btn delete-btn' + (isArmed ? ' danger-armed' : '') + '" type="button" data-id="' + c.id + '" title="Delete customer">' +
+              (isArmed
+                ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>'
+                : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0l-1 14a2 2 0 01-2 2H7a2 2 0 01-2-2L4 6h16z"/></svg>') +
+            '</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="punch-row">' + boxes + '</div>' +
+        '<div class="card-bottom">' +
+          '<button class="icon-btn undo-btn" type="button" data-id="' + c.id + '" data-action="undo" title="Undo last visit" ' + (c.visits === 0 && !c.rewards ? 'disabled style="opacity:.4"' : '') + '>' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10h10a5 5 0 010 10H9M3 10l5-5M3 10l5 5"/></svg>' +
+          '</button>' +
+          '<button class="btn visit-btn' + (ready ? ' ready' : ' btn-gold') + '" type="button" data-id="' + c.id + '" data-action="visit">' +
+            (ready ? '🎁 Mark 10th visit — free!' : 'Mark visit') +
+          '</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function openAdd() {
+    addPanel.hidden = false;
+    newName.value = '';
+    newPhone.value = '';
+    newName.focus();
+  }
+  function closeAdd() { addPanel.hidden = true; }
+
+  addToggleBtn.addEventListener('click', () => addPanel.hidden ? openAdd() : closeAdd());
+  emptyAddBtn.addEventListener('click', openAdd);
+  cancelAddBtn.addEventListener('click', closeAdd);
+
+  function saveNewCustomer() {
+    const name = newName.value.trim();
+    if (!name) { newName.focus(); return; }
+    const phone = newPhone.value.trim();
+    const now = new Date().toISOString();
+    customers.push({ id: makeId(), name, phone, visits: 0, rewards: 0, createdAt: now, lastVisitAt: null });
+    save();
+    closeAdd();
+    render();
+    showToast('Added ' + name);
+  }
+  saveAddBtn.addEventListener('click', saveNewCustomer);
+  newPhone.addEventListener('keydown', e => { if (e.key === 'Enter') saveNewCustomer(); });
+
+  searchInput.addEventListener('input', render);
+
+  function markVisit(id) {
+    const c = customers.find(x => x.id === id);
+    if (!c) return;
+    const now = new Date().toISOString();
+    if (c.visits >= REWARD_AT) {
+      c.visits = 0;
+      c.rewards = (c.rewards || 0) + 1;
+      c.lastVisitAt = now;
+      save();
+      rewardText.textContent = c.name + ' just earned a free service — this is their 10th visit!';
+      rewardOverlay.hidden = false;
+    } else {
+      c.visits += 1;
+      c.lastVisitAt = now;
+      save();
+    }
+    render();
+  }
+
+  function undoVisit(id) {
+    const c = customers.find(x => x.id === id);
+    if (!c) return;
+    if (c.visits > 0) {
+      c.visits -= 1;
+    } else if (c.rewards > 0) {
+      c.visits = REWARD_AT;
+      c.rewards -= 1;
+      showToast('Undid the last free-cut completion for ' + c.name);
+    }
+    save();
+    render();
+  }
+
+  listEl.addEventListener('click', (e) => {
+    const visitBtn = e.target.closest('[data-action="visit"]');
+    if (visitBtn) { markVisit(visitBtn.dataset.id); return; }
+
+    const undoBtn = e.target.closest('[data-action="undo"]');
+    if (undoBtn && !undoBtn.disabled) { undoVisit(undoBtn.dataset.id); return; }
+
+    const delBtn = e.target.closest('.delete-btn');
+    if (delBtn) {
+      const id = delBtn.dataset.id;
+      if (armedDelete === id) {
+        customers = customers.filter(c => c.id !== id);
+        save();
+        armedDelete = null;
+        render();
+        showToast('Customer removed');
+      } else {
+        armedDelete = id;
+        render();
+        setTimeout(() => { if (armedDelete === id) { armedDelete = null; render(); } }, 3000);
+      }
+    }
+  });
+
+  rewardOkBtn.addEventListener('click', () => { rewardOverlay.hidden = true; });
+
+  load();
+  if (!storageOK) {
+    showToast('Storage unavailable in this browser mode — data will not be saved.');
+  }
+  render();
+})();
+</script>
+<script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {})); }</script>
+</body>
+</html>
